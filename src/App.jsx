@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import IcdSearchForm from "./components/IcdSearchForm";
 import IcdResultsList from "./components/IcdResultsList";
-import useDebounce from "./hooks/useDebounce"; // <-- Import the hook
+import useDebounce from "./hooks/useDebounce";
 import "./App.css";
 
 function App() {
@@ -30,26 +30,26 @@ function App() {
       setError(null);
 
       try {
-        const url = `http://127.0.0.1:5000/codes/search?query=${encodeURIComponent(
-  debouncedSearchText
-)}`;
+        const url = `https://clinicaltables.nlm.nih.gov/api/icd10cm/v3/search?sf=code,name&terms=${encodeURIComponent(
+          debouncedSearchText
+        )}&maxList=25`;
 
-const response = await fetch(url, { signal: controller.signal });
+        const response = await fetch(url, { signal: controller.signal });
 
-if (!response.ok) {
-  const errBody = await response.json().catch(() => ({}));
-  throw new Error(errBody.error || `HTTP error: ${response.status}`);
-}
+        if (!response.ok) {
+          throw new Error(`HTTP error: ${response.status}`);
+        }
 
-const data = await response.json();
-// data is already an array of { code, description, chapter }
+        const data = await response.json();
+        // NLM Clinical Tables returns: [totalCount, codeArray, extraFields, [[code, description], ...]]
+        const rawMatches = Array.isArray(data[3]) ? data[3] : [];
 
-const formattedResults = data.map((item) => ({
-  code: item.code,
-  description: item.description,
-  category: getCategoryFromCode(item.code),
-  billable: item.code.length >= 4
-}));
+        const formattedResults = rawMatches.map(([code, description]) => ({
+          code,
+          description,
+          category: getCategoryFromCode(code),
+          billable: code.length >= 4
+        }));
 
         setResults(formattedResults);
       } catch (err) {
@@ -60,7 +60,9 @@ const formattedResults = data.map((item) => ({
         setError(err.message || "Something went wrong");
         setResults([]);
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
     }
 
