@@ -22,33 +22,43 @@ Clinical documentation specialists and medical coders routinely cross-reference 
 
 ---
 
-## 🛠️ Architecture & Tech Stack
+## 🏗️ Architecture & Tech Stack
 
-- **Framework:** React 18 / 19
-- **Build Tool:** Vite
-- **Styling:** Vanilla CSS (CSS Grid, Flexbox, Keyframe Animations)
+- **Frontend:** React (18/19), Vite
+- **Styling:** Vanilla CSS (Flexbox, CSS variables, keyframe shimmer animations, cohesive dark-mode result cards)
 - **Data Source:** [NLM Clinical Tables API (ICD-10-CM v3)](https://clinicaltables.nlm.nih.gov/apidoc/icd10cm/v3/doc.html)
+- **Earlier Prototype / Backend:** Flask (`flask`, `flask-cors`) + SQLite (`backend/app.py`, `backend/icd_schema.sql`, `backend/codes.db`)
 - **Deployment:** Vercel
+
+### Architecture Evolution
+
+This project started as a local Flask + SQLite lookup prototype seeded with a small set of sample ICD-10-CM codes before evolving into a live lookup tool backed by the NLM Clinical Tables API:
+
+- **Initial prototype (`backend/`):** Used a Flask API (`app.py`) with `/health`, `/codes/search`, and `/codes/<code>` endpoints backed by a SQLite database (`codes.db` built from `icd_schema.sql`) containing sample codes (`J10.1`, `J11.1`, `E11.9`, `I10`, `R51.9`).
+- **Current version (Vercel + NLM API):** The active frontend queries the public NLM Clinical Tables endpoint directly for full ICD-10-CM coverage, while the `backend/` files remain in the repository from its earlier build stage and are not called by the current deployment.
 
 ### 📂 Directory Structure
 
 ```text
 clinical-code-explorer/
+├── backend/
+│   ├── app.py                     # Earlier Flask API (/health, /codes/search, /codes/<code>)
+│   ├── codes.db                   # SQLite database from initial prototype
+│   └── icd_schema.sql             # Schema and sample ICD-10-CM rows (J10.1, J11.1, E11.9, I10, R51.9)
 ├── public/
 ├── src/
 │   ├── components/
-│   │   ├── IcdResultItem.jsx      # Result card with copy action & billability badges
+│   │   ├── IcdResultItem.jsx      # Result card (.result-card) with copy action & billability badge
 │   │   ├── IcdResultsList.jsx     # Container handling empty, error, & skeleton states
 │   │   ├── IcdResultSkeleton.jsx  # Shimmer placeholder UI
-│   │   └── IcdSearchForm.jsx      # Controlled search bar with clear button
+│   │   └── IcdSearchForm.jsx      # Controlled search bar with clear action
 │   ├── hooks/
 │   │   └── useDebounce.js         # Custom debounce hook for rate-limiting queries
 │   ├── App.jsx                    # Core data transformation, fetch orchestration, & state
-│   ├── App.css                    # Responsive styles & shimmer animations
-│   └── main.jsx                   # Entry point
+│   ├── App.css                    # Global theme, result card styles, & shimmer animations
+│   └── main.jsx                   # Application entry point
 ├── package.json
 └── README.md
-
 🚀 Getting Started
 Prerequisites
 Node.js (version 18 or higher recommended)
