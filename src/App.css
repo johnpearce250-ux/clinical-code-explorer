@@ -116,16 +116,18 @@ body {
   list-style: none;
   padding: 0;
   margin: 0;
-  width: 100%;      /* fill the card */
-  max-width: none;  /* remove extra max-width constraint */
+  display: flex;
+  flex-direction: column;
+  gap: 14px; /* Clear separation between distinct result cards */
+  width: 100%;
 }
 
 .icd-result-item {
-  padding: 10px 12px;      /* was 14px 16px */
-  margin-bottom: 6px;      /* slightly tighter stack */
-  border-radius: 10px;     /* a bit less pill-shaped */
-  background: radial-gradient(circle at top left, #1e293b, #020617);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 14px 16px;
+  margin-bottom: 0; /* Handled cleanly by .icd-results-list gap */
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.75), rgba(15, 23, 42, 0.9));
+  border: 1px solid rgba(148, 163, 184, 0.18);
 }
 
 .icd-result-item strong {
@@ -190,7 +192,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.75rem;
+  gap: 8px;
+  margin-bottom: 8px; /* Keeps code + badges tightly paired with the description */
 }
 
 .code-badge-group {
@@ -199,15 +202,16 @@ body {
   gap: 0.5rem;
 }
 
+/* Dark-harmonized code pill & skeleton */
 .code-pill {
-  font-family: monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-weight: 700;
-  font-size: 1rem;
-  background-color: #f1f5f9;
-  color: #0f172a;
+  font-size: 0.95rem;
+  background-color: rgba(99, 102, 241, 0.16);
+  color: #c7d2fe;
   padding: 0.25rem 0.6rem;
-  border-radius: 4px;
-  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  border: 1px solid rgba(129, 140, 248, 0.35);
 }
 
 /* Copy Button Styling */
@@ -257,11 +261,10 @@ body {
 /* Base style for every skeleton placeholder */
 .skeleton {
   display: inline-block;
-  background-color: #e2e8f0; /* Clear slate gray base */
-  border-radius: 4px;
+  background-color: rgba(148, 163, 184, 0.16);
+  border-radius: 6px;
   position: relative;
   overflow: hidden;
-  vertical-align: middle;
 }
 
 /* The animated shimmer gradient overlay */
@@ -294,7 +297,6 @@ body {
 
 /* Skeleton Card Shell */
 .result-card.skeleton-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  opacity: 0.85;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.15);
 }
