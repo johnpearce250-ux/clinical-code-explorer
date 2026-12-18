@@ -37,10 +37,10 @@ export default function IcdResultItem({ item }) {
         </span>
       </div>
 
-      <p className="code-description">{item.description}</p>
+      <p className="code-description">{item.description || 'No description available'}</p>
       
       <div className="card-footer">
-        <span className="category-tag">Category: {item.category}</span>
+        <span className="category-tag">Category: {item.category || 'Uncategorized'}</span>
       </div>
     </div>
   );
