@@ -148,6 +148,7 @@ function App() {
         />
 
         <IcdResultsList
+          codeset={codeSet}
           results={results}
           submittedQuery={debouncedSearchText}
           isLoading={isLoading}
