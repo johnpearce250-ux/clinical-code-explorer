@@ -1,4 +1,6 @@
 # 🩺 Clinical Code Explorer
+![Tests](https://github.com/johnpearce250-ux/clinical-code-explorer/actions/workflows/test.yml/badge.svg)
+
 
 A fast, responsive diagnostic code explorer and verification tool built with React. It interfaces directly with the National Institutes of Health / National Library of Medicine (NLM) Clinical Tables API to deliver real-time ICD-10-CM code lookups, chapter classifications, and billability status indicators for medical coders, billers, and health informatics teams.
 
