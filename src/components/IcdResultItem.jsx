@@ -21,6 +21,9 @@ export default function IcdResultItem({ item, isShortlisted, onToggleShortlist }
       <div className="card-header">
         <div className="code-badge-group">
           <span className="code-pill">{item.code}</span>
+          <span className="code-set-badge {item.codeSet?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'icd10cm'}">
+            {item.codeSet || 'ICD-10-CM'}
+          </span>
           <button 
             type="button"
             className={`copy-btn ${copied ? 'copied' : ''}`}
@@ -33,7 +36,7 @@ export default function IcdResultItem({ item, isShortlisted, onToggleShortlist }
           <button
   type="button"
   className={`shortlist-btn ${isShortlisted ? 'active' : ''}`}
-  onClick={() => onToggleShortlist({ code: item.code, description: item.description })}
+  onClick={() => onToggleShortlist({ code: item.code, description: item.description, codeSet: item.codeSet || 'ICD-10-CM'})}
   aria-label={isShortlisted ? `Remove ${item.code} from shortlist` : `Add ${item.code} to shortlist`}
   aria-pressed={isShortlisted}
 >
