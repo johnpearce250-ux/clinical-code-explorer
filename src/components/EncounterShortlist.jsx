@@ -5,8 +5,12 @@ export default function EncounterShortlist({ items, onRemove, onClear }) {
 
   if (items.length === 0) return null;
 
+  const getCodeSet = (item) => item.codeSet || 'ICD-10-CM';
+
   const handleCopyAll = async () => {
-    const text = items.map((i) => `${i.code} — ${i.description}`).join('\n');
+    const text = items
+      .map((i) => `[${getCodeSet(i)}] ${i.code} — ${i.description}`)
+      .join('\n');
     await navigator.clipboard.writeText(text);
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1800);
@@ -15,8 +19,10 @@ export default function EncounterShortlist({ items, onRemove, onClear }) {
   const handleExportCsv = () => {
     const escape = (val) => `"${String(val).replace(/"/g, '""')}"`;
     const rows = [
-      ['Code', 'Description'].join(','),
-      ...items.map((i) => [escape(i.code), escape(i.description)].join(',')),
+      ['Code Set', 'Code', 'Description'].join(','),
+      ...items.map((i) =>
+        [escape(getCodeSet(i)), escape(i.code), escape(i.description)].join(',')
+      ),
     ];
     const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -45,20 +51,26 @@ export default function EncounterShortlist({ items, onRemove, onClear }) {
       </div>
 
       <ul className="shortlist-items">
-        {items.map((item) => (
-          <li key={item.code} className="shortlist-item">
-            <span>
-              <strong>{item.code}</strong> — {item.description}
-            </span>
-            <button
-              type="button"
-              onClick={() => onRemove(item.code)}
-              aria-label={`Remove ${item.code}`}
-            >
-              ×
-            </button>
-          </li>
-        ))}
+        {items.map((item) => {
+          const codeSet = getCodeSet(item);
+          return (
+            <li key={`${codeSet}-${item.code}`} className="shortlist-item">
+              <span className="shortlist-item-text">
+                <span className={`code-set-badge ${codeSet.toLowerCase().replace(/[^a-z0-9]/g, '')}`}>
+                  {codeSet}
+                </span>{' '}
+                <strong>{item.code}</strong> — {item.description}
+              </span>
+              <button
+                type="button"
+                onClick={() => onRemove(item.code)}
+                aria-label={`Remove ${item.code}`}
+              >
+                ×
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </aside>
   );

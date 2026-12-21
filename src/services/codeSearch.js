@@ -20,11 +20,14 @@ function getHcpcsCategory(code) {
 }
 
 export async function searchClinicalCodes({ codeSet, terms, signal, maxList = 25 }) {
+  const isHcpcs = codeSet === 'hcpcs';
   const baseUrl = ENDPOINTS[codeSet] || ENDPOINTS.icd10cm;
-  const fields = codeSet === 'hcpcs' ? 'code,display' : 'code,name';
-  const url = `${baseUrl}?sf=code,${fields.split(',')[1]}&df=${fields}&terms=${encodeURIComponent(
-    terms
-  )}&maxList=${maxList}`;
+
+  const url = isHcpcs
+    ? `${baseUrl}?sf=code,short_desc,long_desc&df=code,long_desc&terms=${encodeURIComponent(
+        terms
+      )}&maxList=${maxList}`
+    : `${baseUrl}?sf=code,name&terms=${encodeURIComponent(terms)}&maxList=${maxList}`;
 
   const response = await fetch(url, { signal });
   if (!response.ok) {
@@ -35,23 +38,25 @@ export async function searchClinicalCodes({ codeSet, terms, signal, maxList = 25
   const rawMatches = Array.isArray(data[3]) ? data[3] : [];
 
   return rawMatches.map(([code, description]) =>
-    codeSet === 'hcpcs'
+    isHcpcs
       ? {
           code,
-          description,
+          description: description || 'No description available',
           codeSet: 'HCPCS',
           category: getHcpcsCategory(code),
           billable: true,
         }
       : {
           code,
-          description,
+          description: description || 'No description available',
           codeSet: 'ICD-10-CM',
           category: getIcdCategory(code),
           billable: code.length >= 4,
         }
   );
 }
+
+
 
 function getIcdCategory(code) {
   if (!code) return 'General';

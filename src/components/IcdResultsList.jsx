@@ -9,7 +9,10 @@ export default function IcdResultsList({
   error,
   shortlist = [],
   onToggleShortlist,
+  codeset = 'icd10cm',
 }) {
+  const codeSetLabel = codeset === 'hcpcs' ? 'HCPCS Level II' : 'ICD-10-CM';
+
   // If there's an error, display it clearly
   if (error) {
     return <div className="status-message error">⚠️ {error}</div>;
@@ -22,7 +25,7 @@ export default function IcdResultsList({
       <div className="results-container">
         {submittedQuery && (
           <p className="results-count skeleton-text-label">
-            Searching for <strong>"{submittedQuery}"</strong>...
+            Searching {codeSetLabel} for <strong>"{submittedQuery}"</strong>...
           </p>
         )}
         <div className="results-list">
@@ -38,7 +41,7 @@ export default function IcdResultsList({
   if (submittedQuery && results.length === 0) {
     return (
       <div className="status-message empty">
-        No ICD-10 diagnostic codes found matching <strong>"{submittedQuery}"</strong>.
+        No {codeSetLabel} codes found matching <strong>"{submittedQuery}"</strong>.
       </div>
     );
   }
@@ -47,7 +50,7 @@ export default function IcdResultsList({
   if (!submittedQuery) {
     return (
       <div className="status-message hint">
-        Type a medical condition, symptom, or code prefix above to begin searching.
+        Type a condition, supply, or code prefix above to search {codeSetLabel}.
       </div>
     );
   }
@@ -56,13 +59,13 @@ export default function IcdResultsList({
   return (
     <div className="results-container">
       <p className="results-count">
-        Found {results.length} results for <strong>"{submittedQuery}"</strong>:
+        Found {results.length} {codeSetLabel} results for <strong>"{submittedQuery}"</strong>:
       </p>
 
       <div className="results-list">
         {results.map((item) => (
           <IcdResultItem
-            key={item.code}
+            key={`${item.codeSet || codeset}-${item.code}`}
             item={item}
             isShortlisted={shortlist.some((entry) => entry.code === item.code)}
             onToggleShortlist={onToggleShortlist}
