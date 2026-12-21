@@ -21,6 +21,8 @@ Clinical documentation specialists and medical coders routinely cross-reference 
 - **Clinical Hierarchy & Specificity Badging:**
   - Dynamic derivation of official ICD-10-CM chapters from alphanumeric code prefixes.
   - Clear visual badging to distinguish terminal billable codes from non-billable chapter headers.
+- **Encounter Shortlist:** Save ICD-10-CM codes into a persistent shortlist (`localStorage`), with one-click **Copy All**, **CSV export**, individual removal, and **Clear** controls.
+
 
 ---
 
