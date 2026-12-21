@@ -3,6 +3,7 @@ import IcdSearchForm from "./components/IcdSearchForm";
 import IcdResultsList from "./components/IcdResultsList";
 import useDebounce from "./hooks/useDebounce";
 import "./App.css";
+import EncounterShortlist from "./components/EncounterShortlist";
 
 function App() {
   const [searchText, setSearchText] = useState("");
@@ -83,6 +84,45 @@ function App() {
     if (e && e.preventDefault) e.preventDefault();
   }
 
+  const STORAGE_KEY = 'clinical-code-shortlist';
+
+const [shortlist, setShortlist] = useState(() => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : [];
+  } catch (err) {
+    console.error('Failed to load shortlist from localStorage:', err);
+    return [];
+  }
+});
+
+useEffect(() => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(shortlist));
+  } catch (err) {
+    console.error('Failed to save shortlist to localStorage:', err);
+  }
+}, [shortlist]);
+
+const handleToggleShortlist = (item) => {
+  setShortlist((prevShortlist) => {
+    const exists = prevShortlist.some((i) => i.code === item.code);
+    if (exists) {
+      return prevShortlist.filter((i) => i.code !== item.code);
+    } else {
+      return [...prevShortlist, item];
+    }
+  });
+};
+
+const handleRemoveFromShortlist = (code) => {
+  setShortlist((prevShortlist) => prevShortlist.filter((i) => i.code !== code));
+};
+
+const handleClearShortlist = () => {
+  setShortlist([]);
+};  
+
   return (
     <div className="app">
       <div className="app-card">
@@ -95,11 +135,19 @@ function App() {
           onSubmit={handleSearchSubmit}
         />
 
+        <EncounterShortlist
+          items={shortlist}
+          onRemove={handleRemoveFromShortlist}
+          onClear={handleClearShortlist}
+        />
+
         <IcdResultsList
           results={results}
           submittedQuery={debouncedSearchText}
           isLoading={isLoading}
           error={error}
+          shortlist={shortlist}
+          onToggleShortlist={handleToggleShortlist}
         />
       </div>
     </div>
