@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-export default function IcdResultItem({ item }) {
+export default function IcdResultItem({ item, isShortlisted, onToggleShortlist }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -30,6 +30,16 @@ export default function IcdResultItem({ item }) {
           >
             {copied ? '✓ Copied' : 'Copy'}
           </button>
+          <button
+  type="button"
+  className={`shortlist-btn ${isShortlisted ? 'active' : ''}`}
+  onClick={() => onToggleShortlist({ code: item.code, description: item.description })}
+  aria-label={isShortlisted ? `Remove ${item.code} from shortlist` : `Add ${item.code} to shortlist`}
+  aria-pressed={isShortlisted}
+>
+  {isShortlisted ? 'Saved' : 'Save'}
+</button>
+
         </div>
 
         <span className={`status-pill ${item.billable ? 'billable' : 'non-billable'}`}>

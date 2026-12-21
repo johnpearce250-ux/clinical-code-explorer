@@ -2,7 +2,14 @@ import React from 'react';
 import IcdResultItem from './IcdResultItem';
 import IcdResultSkeleton from './IcdResultSkeleton';
 
-export default function IcdResultsList({ results, submittedQuery, isLoading, error }) {
+export default function IcdResultsList({
+  results,
+  submittedQuery,
+  isLoading,
+  error,
+  shortlist = [],
+  onToggleShortlist,
+}) {
   // If there's an error, display it clearly
   if (error) {
     return <div className="status-message error">⚠️ {error}</div>;
@@ -54,7 +61,12 @@ export default function IcdResultsList({ results, submittedQuery, isLoading, err
 
       <div className="results-list">
         {results.map((item) => (
-          <IcdResultItem key={item.code} item={item} />
+          <IcdResultItem
+            key={item.code}
+            item={item}
+            isShortlisted={shortlist.some((entry) => entry.code === item.code)}
+            onToggleShortlist={onToggleShortlist}
+          />
         ))}
       </div>
     </div>
